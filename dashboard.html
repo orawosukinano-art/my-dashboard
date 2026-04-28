@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b12;
+    --surface: #0f1420;
+    --surface2: #161d2e;
+    --surface3: #1e2740;
+    --border: #1f2d4a;
+    --border2: #2a3d5e;
+    --text: #e2e8f8;
+    --text2: #8899bb;
+    --text3: #4a5a7a;
+
+    --acad: #4f8ef7;
+    --acad-glow: rgba(79,142,247,0.15);
+    --topo: #a78bfa;
+    --modgeom: #4f8ef7;
+    --numana: #38bdf8;
+    --research: #f472b6;
+
+    --leisure: #34d399;
+    --leisure-glow: rgba(52,211,153,0.15);
+    --mpl: #fb923c;
+    --mpl-glow: rgba(251,146,60,0.15);
+    --gaming: #a78bfa;
+    --reading: #f472b6;
+    --anime: #fbbf24;
+
+    --done: #34d399;
+    --warn: #fb923c;
+    --danger: #f87171;
+
+    --radius: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    padding: 1.5rem;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(79,142,247,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(167,139,250,0.05) 0%, transparent 60%);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .header-left h1 {
+    font-size: 1.8rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .header-left h1 span { color: var(--acad); }
+
+  .header-left .subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+    margin-top: 0.4rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .date-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text2);
+    text-align: right;
+  }
+
+  .week-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 0.3rem 0.75rem;
+    color: var(--text2);
+    letter-spacing: 0.06em;
+  }
+
+  .reset-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    background: transparent;
+    border: 1px solid var(--danger);
+    color: var(--danger);
+    border-radius: 20px;
+    padding: 0.3rem 0.75rem;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover { background: rgba(248,113,113,0.1); }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 1.25rem;
+    background: var(--surface);
+    padding: 0.3rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+
+  .tab {
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.45rem 1.1rem;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .tab:hover { color: var(--text2); }
+  .tab.active { background: var(--surface3); color: var(--text); }
+
+  /* ── PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeUp 0.2s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── GRID LAYOUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+
+  @media (max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.9rem;
+  }
+
+  .card-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .card-title .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .card-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text3);
+  }
+
+  /* ── TASK ITEMS ── */
+  .task-list { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 7px;
+    background: var(--surface2);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+
+  .task-item:hover { border-color: var(--border2); }
+  .task-item.done { opacity: 0.5; }
+  .task-item.done .task-label { text-decoration: line-through; color: var(--text3); }
+
+  .task-check {
+    width: 16px; height: 16px;
+    border-radius: 4px;
+    border: 1.5px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    font-size: 0.6rem;
+  }
+
+  .task-item.done .task-check {
+    background: var(--done);
+    border-color: var(--done);
+    color: #000;
+  }
+
+  .task-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    flex: 1;
+    line-height: 1.3;
+  }
+
+  .task-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-top: 0.75rem; }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text3);
+    margin-bottom: 0.35rem;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--surface3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── DAY SELECTOR ── */
+  .day-selector {
+    display: flex;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .day-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.06em;
+  }
+
+  .day-btn:hover { color: var(--text2); border-color: var(--border2); }
+  .day-btn.active { background: var(--surface3); color: var(--text); border-color: var(--border2); }
+  .day-btn.has-warn { border-color: var(--warn); color: var(--warn); }
+  .day-btn.active.has-warn { background: rgba(251,146,60,0.1); }
+
+  /* ── COUNTER ── */
+  .counter-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.7rem;
+    background: var(--surface2);
+    border-radius: 7px;
+    margin-bottom: 0.4rem;
+    border: 1px solid transparent;
+    transition: border-color 0.15s;
+  }
+
+  .counter-item:hover { border-color: var(--border2); }
+
+  .counter-info { flex: 1; }
+
+  .counter-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .counter-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--text3);
+    margin-top: 0.15rem;
+  }
+
+  .counter-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .counter-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    min-width: 2.5rem;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .cnt-btn {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface3);
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .cnt-btn:hover { background: var(--border2); }
+  .cnt-btn:active { transform: scale(0.92); }
+
+  /* ── WEEKLY OVERVIEW ── */
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .week-cell {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 0.6rem 0.4rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: all 0.15s;
+  }
+
+  .week-cell.today { border-color: var(--acad); background: var(--acad-glow); }
+
+  .week-cell .wc-day {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.4rem;
+  }
+
+  .week-cell.today .wc-day { color: var(--acad); }
+
+  .week-cell .wc-pct {
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .week-cell .wc-label {
+    font-size: 0.55rem;
+    color: var(--text3);
+    margin-top: 0.2rem;
+  }
+
+  /* ── STAT PILLS ── */
+  .stat-row {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .stat-pill .sp-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .stat-pill .sp-label {
+    font-size: 0.6rem;
+    color: var(--text3);
+    margin-top: 0.2rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── HFH TRACKER ── */
+  .hfh-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.4rem;
+  }
+
+  .hfh-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .hfh-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.52rem;
+    color: var(--text3);
+    text-transform: uppercase;
+  }
+
+  .hfh-slot {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+    transition: all 0.15s;
+    color: transparent;
+  }
+
+  .hfh-slot.done { background: var(--done); border-color: var(--done); color: #000; }
+  .hfh-slot:hover { border-color: var(--border2); }
+  .hfh-slot.done:hover { opacity: 0.8; }
+
+  .hfh-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.48rem;
+    color: var(--text3);
+  }
+
+  /* ── WILDRIFT ── */
+  .wr-games {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+  }
+
+  .wr-game {
+    width: 28px; height: 28px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.6rem;
+    transition: all 0.15s;
+    color: transparent;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .wr-game.win { background: var(--done); border-color: var(--done); color: #000; font-size: 0.5rem; }
+  .wr-game.loss { background: var(--danger); border-color: var(--danger); color: #fff; font-size: 0.5rem; }
+  .wr-game:hover:not(.win):not(.loss) { border-color: var(--border2); }
+
+  .wr-controls {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+
+  .wr-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 600;
+  }
+
+  .wr-btn.win-btn { border-color: var(--done); color: var(--done); background: transparent; }
+  .wr-btn.win-btn:hover { background: rgba(52,211,153,0.1); }
+  .wr-btn.loss-btn { border-color: var(--danger); color: var(--danger); background: transparent; }
+  .wr-btn.loss-btn:hover { background: rgba(248,113,113,0.1); }
+  .wr-btn.undo-btn { border-color: var(--border2); color: var(--text3); background: transparent; }
+  .wr-btn.undo-btn:hover { background: var(--surface2); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .section-gap { margin-top: 1rem; }
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+  .empty-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text3);
+    font-size: 0.75rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>my<span>.</span>dashboard</h1>
+    <div class="subtitle" id="date-sub">loading...</div>
+  </div>
+  <div class="header-right">
+    <div class="date-display" id="date-display">—</div>
+    <div class="week-badge" id="week-badge">Week —</div>
+    <button class="reset-btn" onclick="confirmWeeklyReset()">↺ Weekly Reset</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPanel('daily')">Daily</button>
+  <button class="tab" onclick="showPanel('weekly')">Weekly</button>
+  <button class="tab" onclick="showPanel('leisure')">Leisure</button>
+  <button class="tab" onclick="showPanel('gaming')">Gaming</button>
+</div>
+
+<!-- ═══════════ DAILY PANEL ═══════════ -->
+<div id="panel-daily" class="panel active">
+  <div class="day-selector" id="day-selector"></div>
+
+  <div class="grid-2">
+    <!-- Academic Tasks -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--acad)"></div> Academic Tasks</div>
+        <div class="card-count" id="acad-count">0/0</div>
+      </div>
+      <div class="task-list" id="acad-tasks"></div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>progress</span><span id="acad-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="acad-bar" style="background:var(--acad);width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Daily Habits -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--leisure)"></div> Daily Habits</div>
+        <div class="card-count" id="habit-count">0/0</div>
+      </div>
+      <div class="task-list" id="habit-tasks"></div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>progress</span><span id="habit-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="habit-bar" style="background:var(--leisure);width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ WEEKLY PANEL ═══════════ -->
+<div id="panel-weekly" class="panel">
+  <div class="week-grid" id="week-overview"></div>
+
+  <div class="stat-row" id="weekly-stats"></div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--acad)"></div> This Week — Academic</div>
+      </div>
+      <div id="weekly-acad-summary"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--mpl)"></div> HFH Weekly Tracker</div>
+        <div class="card-count" id="hfh-count">0/14</div>
+      </div>
+      <div class="hfh-grid" id="hfh-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ LEISURE PANEL ═══════════ -->
+<div id="panel-leisure" class="panel">
+  <div class="grid-2">
+    <!-- Anime -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--anime)"></div> Anime</div>
+      </div>
+      <div id="anime-list"></div>
+    </div>
+
+    <!-- Reading -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--reading)"></div> Reading / Manga</div>
+      </div>
+      <div id="reading-list"></div>
+    </div>
+
+    <!-- K-Drama -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--mpl)"></div> K-Drama</div>
+      </div>
+      <div id="kdrama-list"></div>
+    </div>
+
+    <!-- Weekly reads reset -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--text3)"></div> Weekly Reads</div>
+        <div class="card-count">resets Mon</div>
+      </div>
+      <div id="weekly-reads"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ GAMING PANEL ═══════════ -->
+<div id="panel-gaming" class="panel">
+  <div class="grid-2">
+    <!-- TFT -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--gaming)"></div> TFT</div>
+      </div>
+      <div id="tft-list"></div>
+    </div>
+
+    <!-- Genshin -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--done)"></div> Genshin Impact</div>
+        <div class="card-count">~1–2h/day</div>
+      </div>
+      <div id="genshin-list"></div>
+    </div>
+
+    <!-- WildRift -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--acad)"></div> Wild Rift — Weekly Games</div>
+        <div class="card-count" id="wr-count">0/15</div>
+      </div>
+      <div class="wr-games" id="wr-games"></div>
+      <div class="wr-controls">
+        <button class="wr-btn win-btn" onclick="addWRGame('win')">+ Win</button>
+        <button class="wr-btn loss-btn" onclick="addWRGame('loss')">+ Loss</button>
+        <button class="wr-btn undo-btn" onclick="undoWRGame()">Undo</button>
+      </div>
+      <div class="progress-wrap" style="margin-top:0.75rem">
+        <div class="progress-label"><span>weekly target</span><span id="wr-pct">0 / 15 games</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="wr-bar" style="background:var(--acad);width:0%"></div></div>
+      </div>
+    </div>
+
+    <!-- Pokémon NDS -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title"><div class="dot" style="background:var(--anime)"></div> Pokémon NDS</div>
+        <div class="card-count">chill game</div>
+      </div>
+      <div id="poke-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STORAGE HELPERS ──
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+};
+
+// ── DAYS CONFIG ──
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAY_FULL = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const EARLY_DAYS = ['Tue','Fri','Sat']; // early class days
+
+// ── DAILY TASKS PER DAY ──
+const DAILY_TASKS = {
+  Mon: {
+    acad: [
+      { id:'mon_topo', label:'Topology Review (1.5h)', tag:'TOPO', color:'var(--topo)' },
+      { id:'mon_gensoc', label:'GenSoc OLC (2–3pm)', tag:'CLASS', color:'var(--acad)' },
+      { id:'mon_panfil', label:'PanFil OLC (4:30–7:30pm)', tag:'CLASS', color:'var(--acad)' },
+      { id:'mon_modgeom', label:'ModGeom Review (night)', tag:'MODGEOM', color:'var(--modgeom)' },
+    ],
+    habits: [
+      { id:'mon_bfast', label:'Breakfast 10am', tag:'MEAL', color:'var(--reading)' },
+      { id:'mon_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'mon_snack', label:'Snack 4–5pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'mon_dinner', label:'Dinner 8:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'mon_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'mon_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'mon_sleep', label:'Sleep by 1am ⚠', tag:'SLEEP', color:'var(--warn)' },
+    ]
+  },
+  Tue: {
+    acad: [
+      { id:'tue_modgeom', label:'ModGeom OLC (8–11am)', tag:'CLASS', color:'var(--acad)' },
+      { id:'tue_topo', label:'Topology Self-Study (1.5h)', tag:'TOPO', color:'var(--topo)' },
+      { id:'tue_numana', label:'Num-Ana Practice (1.5h)', tag:'NUMANA', color:'var(--numana)' },
+    ],
+    habits: [
+      { id:'tue_bfast', label:'Breakfast 7am', tag:'MEAL', color:'var(--reading)' },
+      { id:'tue_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'tue_snack', label:'Snack 4–5pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'tue_dinner', label:'Dinner 8:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'tue_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'tue_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'tue_sleep', label:'Sleep by 12am ⚠⚠', tag:'SLEEP', color:'var(--danger)' },
+    ]
+  },
+  Wed: {
+    acad: [
+      { id:'wed_topo', label:'Topology Block (1.5h)', tag:'TOPO', color:'var(--topo)' },
+      { id:'wed_modgeom', label:'ModGeom Block (1.5h)', tag:'MODGEOM', color:'var(--modgeom)' },
+      { id:'wed_numana', label:'Num-Ana Block (1h)', tag:'NUMANA', color:'var(--numana)' },
+    ],
+    habits: [
+      { id:'wed_bfast', label:'Breakfast 10am', tag:'MEAL', color:'var(--reading)' },
+      { id:'wed_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'wed_snack', label:'Snack 4–4:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'wed_dinner', label:'Dinner 8:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'wed_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'wed_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'wed_sleep', label:'Sleep by 1am', tag:'SLEEP', color:'var(--text2)' },
+    ]
+  },
+  Thu: {
+    acad: [
+      { id:'thu_modgeom', label:'ModGeom Block — Fri prep (1.5h)', tag:'MODGEOM', color:'var(--modgeom)' },
+      { id:'thu_topo', label:'Topology Block (1.5h)', tag:'TOPO', color:'var(--topo)' },
+      { id:'thu_numana', label:'Num-Ana Block — Sat prep (1h)', tag:'NUMANA', color:'var(--numana)' },
+    ],
+    habits: [
+      { id:'thu_bfast', label:'Breakfast 10am', tag:'MEAL', color:'var(--reading)' },
+      { id:'thu_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'thu_snack', label:'Snack 4–4:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'thu_dinner', label:'Dinner 8:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'thu_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'thu_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'thu_sleep', label:'Sleep by 1am ⚠', tag:'SLEEP', color:'var(--warn)' },
+    ]
+  },
+  Fri: {
+    acad: [
+      { id:'fri_modgeom', label:'ModGeom OLC (8–11am)', tag:'CLASS', color:'var(--acad)' },
+      { id:'fri_topo', label:'Topology Review (1.5h)', tag:'TOPO', color:'var(--topo)' },
+      { id:'fri_numana', label:'Num-Ana Review (1.5h)', tag:'NUMANA', color:'var(--numana)' },
+    ],
+    habits: [
+      { id:'fri_bfast', label:'Breakfast 7am', tag:'MEAL', color:'var(--reading)' },
+      { id:'fri_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'fri_snack', label:'Snack 4–5pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'fri_dinner', label:'Dinner 7:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'fri_mpl1', label:'MPL Game 1 (5–6:30pm)', tag:'MPL', color:'var(--mpl)' },
+      { id:'fri_mpl2', label:'MPL Game 2 (7:30–9pm)', tag:'MPL', color:'var(--mpl)' },
+      { id:'fri_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'fri_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'fri_sleep', label:'Sleep by 12am ⚠⚠', tag:'SLEEP', color:'var(--danger)' },
+    ]
+  },
+  Sat: {
+    acad: [
+      { id:'sat_numana', label:'Num-Ana OLC (7:30–10:30am)', tag:'CLASS', color:'var(--acad)' },
+      { id:'sat_topo_prep', label:'Topology Prep (1–2pm)', tag:'TOPO', color:'var(--topo)' },
+      { id:'sat_topo', label:'Topology OLC (2–5pm)', tag:'CLASS', color:'var(--acad)' },
+    ],
+    habits: [
+      { id:'sat_bfast', label:'Breakfast 6:30am', tag:'MEAL', color:'var(--reading)' },
+      { id:'sat_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'sat_dinner', label:'Dinner 8:30pm (during VODs)', tag:'MEAL', color:'var(--reading)' },
+      { id:'sat_mpl_vod', label:'MPL VODs catch-up (5:30–9pm)', tag:'MPL', color:'var(--mpl)' },
+      { id:'sat_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'sat_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'sat_sleep', label:'Sleep by 12am', tag:'SLEEP', color:'var(--text2)' },
+    ]
+  },
+  Sun: {
+    acad: [
+      { id:'sun_preview', label:'Week Preview (10min)', tag:'PREP', color:'var(--text2)' },
+    ],
+    habits: [
+      { id:'sun_bfast', label:'Breakfast 10am', tag:'MEAL', color:'var(--reading)' },
+      { id:'sun_lunch', label:'Lunch 12:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'sun_snack', label:'Snack 4–5pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'sun_dinner', label:'Dinner 8:30pm', tag:'MEAL', color:'var(--reading)' },
+      { id:'sun_mpl1', label:'MPL Game 1 (2:30–4pm)', tag:'MPL', color:'var(--mpl)' },
+      { id:'sun_mpl2', label:'MPL Game 2 (5–6:30pm)', tag:'MPL', color:'var(--mpl)' },
+      { id:'sun_mpl3', label:'MPL Game 3 (7:30–9pm)', tag:'MPL', color:'var(--mpl)' },
+      { id:'sun_hfh_m', label:'HFH Morning Dailies', tag:'HFH', color:'var(--mpl)' },
+      { id:'sun_hfh_n', label:'HFH Night Dailies (9pm)', tag:'HFH', color:'var(--mpl)' },
+      { id:'sun_sleep', label:'Sleep by 1am', tag:'SLEEP', color:'var(--text2)' },
+    ]
+  }
+};
+
+// ── PERSISTENT LEISURE DATA ──
+const LEISURE_DATA = {
+  anime: [
+    { key:'pokemon_anime', name:'Pokémon', sub:'Currently at episode', unit:'ep', start:185, max:null },
+  ],
+  reading: [
+    { key:'orv', name:'Omniscient Reader', sub:'Chapter', unit:'ch', start:1, max:551 },
+    { key:'ror', name:'Record of Ragnarok', sub:'Chapter', unit:'ch', start:null, max:null },
+    { key:'eleceed', name:'Eleceed', sub:'Episode', unit:'ep', start:null, max:null, weekly:true },
+  ],
+  kdrama: [
+    { key:'bloodhounds', name:'Bloodhounds', sub:'Episode', unit:'ep', start:0, max:8 },
+  ],
+};
+
+// ── GAMING DATA ──
+const GAMING_DATA = {
+  tft: [
+    { key:'tft_games', name:'Games Played', sub:'this week', unit:'games', weekly:true },
+    { key:'tft_rank', name:'Current Rank', sub:'persistent', type:'text', placeholder:'e.g. Gold II' },
+  ],
+  genshin: [
+    { key:'genshin_ar', name:'Adventure Rank', sub:'persistent', type:'text', placeholder:'e.g. AR 58' },
+    { key:'genshin_daily', name:'Daily Commission Done', sub:'resets daily', weekly:true, unit:'days', max:7 },
+  ],
+  poke: [
+    { key:'poke_game', name:'Current Game', sub:'persistent', type:'text', placeholder:'e.g. Pokémon Platinum' },
+    { key:'poke_hrs', name:'Hours Played', sub:'persistent', unit:'hrs' },
+  ],
+};
+
+// ── STATE ──
+let state = S.get('dash_state') || {
+  tasks: {},
+  leisure: {},
+  gaming: {},
+  hfh: {},
+  wr: [],
+  weekStart: null,
+};
+
+let currentDay = getTodayKey();
+let currentPanel = 'daily';
+
+function getTodayKey() {
+  const d = new Date().getDay();
+  // 0=Sun,1=Mon...6=Sat → map to our DAYS array
+  const map = [6,0,1,2,3,4,5];
+  return DAYS[map[d]];
+}
+
+function getWeekNumber() {
+  const d = new Date();
+  const onejan = new Date(d.getFullYear(), 0, 1);
+  return Math.ceil((((d - onejan) / 86400000) + onejan.getDay() + 1) / 7);
+}
+
+function saveState() { S.set('dash_state', state); }
+
+function checkWeeklyReset() {
+  const now = new Date();
+  const weekNum = getWeekNumber();
+  const year = now.getFullYear();
+  const key = `${year}-${weekNum}`;
+  if (state.weekStart !== key) {
+    // Reset weekly items
+    Object.keys(state.tasks).forEach(day => {
+      state.tasks[day] = {};
+    });
+    state.hfh = {};
+    state.wr = [];
+    // Reset weekly leisure
+    LEISURE_DATA.reading.forEach(item => {
+      if (item.weekly) state.leisure[item.key + '_weekly'] = 0;
+    });
+    if (state.gaming.tft_games !== undefined) state.gaming.tft_games = 0;
+    if (state.gaming.genshin_daily !== undefined) state.gaming.genshin_daily = 0;
+    state.weekStart = key;
+    saveState();
+  }
+}
+
+function confirmWeeklyReset() {
+  if (confirm('Reset all weekly tasks and game counts? Persistent progress (anime episodes, chapters, ranks) will be kept.')) {
+    Object.keys(state.tasks).forEach(d => { state.tasks[d] = {}; });
+    state.hfh = {};
+    state.wr = [];
+    if (state.gaming) { state.gaming.tft_games = 0; state.gaming.genshin_daily = 0; }
+    saveState();
+    renderAll();
+  }
+}
+
+// ── INIT ──
+function init() {
+  checkWeeklyReset();
+  updateDateDisplay();
+  renderDaySelector();
+  renderAll();
+}
+
+function updateDateDisplay() {
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('date-display').textContent = now.toLocaleDateString('en-PH', opts);
+  document.getElementById('date-sub').textContent = `week ${getWeekNumber()} · resets monday`;
+  document.getElementById('week-badge').textContent = `Week ${getWeekNumber()}`;
+}
+
+function renderAll() {
+  renderDailyPanel();
+  renderWeeklyPanel();
+  renderLeisurePanel();
+  renderGamingPanel();
+}
+
+// ── PANEL SWITCH ──
+function showPanel(p) {
+  document.querySelectorAll('.panel').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('panel-' + p).classList.add('active');
+  event.target.classList.add('active');
+  currentPanel = p;
+}
+
+// ── DAY SELECTOR ──
+function renderDaySelector() {
+  const wrap = document.getElementById('day-selector');
+  wrap.innerHTML = '';
+  DAYS.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'day-btn' + (d === currentDay ? ' active' : '') + (EARLY_DAYS.includes(d) ? ' has-warn' : '');
+    btn.textContent = d + (EARLY_DAYS.includes(d) ? ' ⚠' : '');
+    btn.onclick = () => selectDay(d);
+    wrap.appendChild(btn);
+  });
+}
+
+function selectDay(d) {
+  currentDay = d;
+  document.querySelectorAll('.day-btn').forEach((b, i) => {
+    b.classList.toggle('active', DAYS[i] === d);
+  });
+  renderDailyPanel();
+}
+
+// ── DAILY PANEL ──
+function renderDailyPanel() {
+  const day = currentDay;
+  const tasks = DAILY_TASKS[day];
+  if (!state.tasks[day]) state.tasks[day] = {};
+
+  renderTaskList('acad-tasks', tasks.acad, day, 'acad-count', 'acad-pct', 'acad-bar');
+  renderTaskList('habit-tasks', tasks.habits, day, 'habit-count', 'habit-pct', 'habit-bar');
+}
+
+function renderTaskList(containerId, items, day, countId, pctId, barId) {
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML = '';
+  let done = 0;
+
+  items.forEach(item => {
+    const checked = !!state.tasks[day]?.[item.id];
+    if (checked) done++;
+
+    const el = document.createElement('div');
+    el.className = 'task-item' + (checked ? ' done' : '');
+    el.innerHTML = `
+      <div class="task-check">${checked ? '✓' : ''}</div>
+      <div class="task-label">${item.label}</div>
+      <div class="task-tag" style="background:${item.color}22;color:${item.color}">${item.tag}</div>
+    `;
+    el.onclick = () => toggleTask(day, item.id, containerId, countId, pctId, barId, items);
+    wrap.appendChild(el);
+  });
+
+  updateProgress(items.length, done, countId, pctId, barId);
+}
+
+function toggleTask(day, id, containerId, countId, pctId, barId, items) {
+  if (!state.tasks[day]) state.tasks[day] = {};
+  state.tasks[day][id] = !state.tasks[day][id];
+  saveState();
+  renderTaskList(containerId, items, day, countId, pctId, barId);
+  renderWeeklyPanel();
+}
+
+function updateProgress(total, done, countId, pctId, barId) {
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById(countId).textContent = `${done}/${total}`;
+  document.getElementById(pctId).textContent = `${pct}%`;
+  document.getElementById(barId).style.width = pct + '%';
+}
+
+// ── WEEKLY PANEL ──
+function renderWeeklyPanel() {
+  renderWeekOverview();
+  renderWeeklyStats();
+  renderWeeklyAcadSummary();
+  renderHFHGrid();
+}
+
+function getDayCompletion(day) {
+  const tasks = DAILY_TASKS[day];
+  const all = [...tasks.acad, ...tasks.habits];
+  const done = all.filter(t => state.tasks[day]?.[t.id]).length;
+  return { done, total: all.length, pct: all.length ? Math.round((done/all.length)*100) : 0 };
+}
+
+function renderWeekOverview() {
+  const wrap = document.getElementById('week-overview');
+  wrap.innerHTML = '';
+  const todayKey = getTodayKey();
+  DAYS.forEach(d => {
+    const { done, total, pct } = getDayCompletion(d);
+    const isToday = d === todayKey;
+    const color = pct >= 80 ? 'var(--done)' : pct >= 50 ? 'var(--warn)' : pct > 0 ? 'var(--danger)' : 'var(--text3)';
+    const cell = document.createElement('div');
+    cell.className = 'week-cell' + (isToday ? ' today' : '');
+    cell.innerHTML = `
+      <div class="wc-day">${d}</div>
+      <div class="wc-pct" style="color:${color}">${pct}%</div>
+      <div class="wc-label">${done}/${total}</div>
+    `;
+    wrap.appendChild(cell);
+  });
+}
+
+function renderWeeklyStats() {
+  const wrap = document.getElementById('weekly-stats');
+  let totalDone = 0, totalAll = 0;
+  DAYS.forEach(d => {
+    const { done, total } = getDayCompletion(d);
+    totalDone += done; totalAll += total;
+  });
+  const overallPct = totalAll ? Math.round((totalDone/totalAll)*100) : 0;
+  const wrWins = (state.wr || []).filter(g => g === 'win').length;
+  const wrTotal = (state.wr || []).length;
+  const hfhDone = Object.values(state.hfh || {}).filter(v => v === true).length;
+
+  wrap.innerHTML = `
+    <div class="stat-pill"><div class="sp-val" style="color:var(--acad)">${overallPct}%</div><div class="sp-label">Week Complete</div></div>
+    <div class="stat-pill"><div class="sp-val" style="color:var(--done)">${totalDone}</div><div class="sp-label">Tasks Done</div></div>
+    <div class="stat-pill"><div class="sp-val" style="color:var(--mpl)">${hfhDone}/14</div><div class="sp-label">HFH Sessions</div></div>
+    <div class="stat-pill"><div class="sp-val" style="color:var(--gaming)">${wrTotal}/15</div><div class="sp-label">WR Games</div></div>
+    <div class="stat-pill"><div class="sp-val" style="color:var(--anime)">${wrWins}</div><div class="sp-label">WR Wins</div></div>
+  `;
+}
+
+function renderWeeklyAcadSummary() {
+  const wrap = document.getElementById('weekly-acad-summary');
+  const subjects = [
+    { label:'Topology', tag:'TOPO', color:'var(--topo)', ids:['mon_topo','tue_topo','wed_topo','thu_topo','fri_topo','sat_topo_prep','sat_topo'] },
+    { label:'ModGeom', tag:'MODGEOM', color:'var(--modgeom)', ids:['mon_modgeom','tue_modgeom','wed_modgeom','thu_modgeom','fri_modgeom','sat_numana'] },
+    { label:'Num-Ana', tag:'NUMANA', color:'var(--numana)', ids:['tue_numana','wed_numana','thu_numana','fri_numana','sat_numana'] },
+    { label:'GenSoc', tag:'GENSOC', color:'var(--text2)', ids:['mon_gensoc'] },
+    { label:'PanFil', tag:'PANFIL', color:'var(--text2)', ids:['mon_panfil'] },
+  ];
+
+  wrap.innerHTML = '';
+  subjects.forEach(s => {
+    const allDone = s.ids.filter(id => {
+      const day = id.split('_')[0].charAt(0).toUpperCase() + id.split('_')[0].slice(1);
+      const dayKey = DAYS.find(d => d.toLowerCase() === id.split('_')[0]);
+      return dayKey && state.tasks[dayKey]?.[id];
+    });
+    const pct = s.ids.length ? Math.round((allDone.length / s.ids.length) * 100) : 0;
+
+    const el = document.createElement('div');
+    el.style.marginBottom = '0.5rem';
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.25rem">
+        <span style="font-size:0.78rem;font-weight:600">${s.label}</span>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:0.6rem;color:var(--text3)">${allDone.length}/${s.ids.length} sessions</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="background:${s.color};width:${pct}%"></div></div>
+    `;
+    wrap.appendChild(el);
+  });
+}
+
+function renderHFHGrid() {
+  const wrap = document.getElementById('hfh-grid');
+  wrap.innerHTML = '';
+  let totalDone = 0;
+  DAYS.forEach(d => {
+    const mKey = `hfh_${d}_m`;
+    const nKey = `hfh_${d}_n`;
+    const mDone = !!state.hfh[mKey];
+    const nDone = !!state.hfh[nKey];
+    if (mDone) totalDone++;
+    if (nDone) totalDone++;
+
+    const cell = document.createElement('div');
+    cell.className = 'hfh-day';
+    cell.innerHTML = `
+      <div class="hfh-label">${d}</div>
+      <div class="hfh-slot ${mDone ? 'done' : ''}" onclick="toggleHFH('${mKey}')" title="Morning">☀</div>
+      <div class="hfh-slot ${nDone ? 'done' : ''}" onclick="toggleHFH('${nKey}')" title="Night">🌙</div>
+      <div class="hfh-sub">M/N</div>
+    `;
+    wrap.appendChild(cell);
+  });
+  document.getElementById('hfh-count').textContent = `${totalDone}/14`;
+}
+
+function toggleHFH(key) {
+  state.hfh[key] = !state.hfh[key];
+  saveState();
+  renderHFHGrid();
+  renderWeeklyStats();
+}
+
+// ── LEISURE PANEL ──
+function renderLeisurePanel() {
+  renderCounterList('anime-list', LEISURE_DATA.anime);
+  renderCounterList('reading-list', LEISURE_DATA.reading.filter(i => !i.weekly));
+  renderCounterList('kdrama-list', LEISURE_DATA.kdrama);
+  renderWeeklyReads();
+}
+
+function renderCounterList(containerId, items) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  items.forEach(item => {
+    if (item.type === 'text') return renderTextInput(wrap, item);
+    const val = state.leisure[item.key] !== undefined ? state.leisure[item.key] : (item.start || 0);
+    const pct = item.max ? Math.min(100, Math.round((val / item.max) * 100)) : null;
+
+    const el = document.createElement('div');
+    el.className = 'counter-item';
+    el.innerHTML = `
+      <div class="counter-info">
+        <div class="counter-name">${item.name}</div>
+        <div class="counter-sub">${item.sub} ${val}${item.max ? ' / ' + item.max : ''}${item.unit ? ' ' + item.unit : ''}</div>
+        ${pct !== null ? `<div class="progress-bar" style="margin-top:0.3rem"><div class="progress-fill" style="background:var(--reading);width:${pct}%"></div></div>` : ''}
+      </div>
+      <div class="counter-controls">
+        <button class="cnt-btn" onclick="adjustLeisure('${item.key}', -1, ${item.start || 0})">−</button>
+        <div class="counter-val" style="color:var(--reading)">${val}</div>
+        <button class="cnt-btn" onclick="adjustLeisure('${item.key}', 1, ${item.start || 0})">+</button>
+      </div>
+    `;
+    wrap.appendChild(el);
+  });
+}
+
+function renderWeeklyReads() {
+  const wrap = document.getElementById('weekly-reads');
+  wrap.innerHTML = '';
+  const eleceed = LEISURE_DATA.reading.find(i => i.key === 'eleceed');
+  const done = !!state.leisure['eleceed_weekly'];
+
+  const el = document.createElement('div');
+  el.className = 'task-item' + (done ? ' done' : '');
+  el.innerHTML = `
+    <div class="task-check">${done ? '✓' : ''}</div>
+    <div class="task-label">Eleceed — 1 ep this week</div>
+    <div class="task-tag" style="background:var(--reading)22;color:var(--reading)">WEEKLY</div>
+  `;
+  el.onclick = () => {
+    state.leisure['eleceed_weekly'] = !state.leisure['eleceed_weekly'];
+    saveState();
+    renderWeeklyReads();
+  };
+  wrap.appendChild(el);
+}
+
+function adjustLeisure(key, delta, start) {
+  const cur = state.leisure[key] !== undefined ? state.leisure[key] : start;
+  state.leisure[key] = Math.max(start, cur + delta);
+  saveState();
+  renderLeisurePanel();
+}
+
+// ── GAMING PANEL ──
+function renderGamingPanel() {
+  renderGamingSection('tft-list', GAMING_DATA.tft);
+  renderGamingSection('genshin-list', GAMING_DATA.genshin);
+  renderGamingSection('poke-list', GAMING_DATA.poke);
+  renderWRGames();
+}
+
+function renderGamingSection(containerId, items) {
+  const wrap = document.getElementById(containerId);
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  items.forEach(item => {
+    if (item.type === 'text') {
+      const val = state.gaming[item.key] || '';
+      const el = document.createElement('div');
+      el.className = 'counter-item';
+      el.innerHTML = `
+        <div class="counter-info">
+          <div class="counter-name">${item.name}</div>
+          <div class="counter-sub">${item.sub}</div>
+        </div>
+        <input type="text" value="${val}" placeholder="${item.placeholder}"
+          style="background:var(--surface3);border:1px solid var(--border2);border-radius:6px;padding:0.35rem 0.6rem;color:var(--text);font-family:'JetBrains Mono',monospace;font-size:0.7rem;width:120px;outline:none;"
+          onchange="updateGamingText('${item.key}', this.value)">
+      `;
+      wrap.appendChild(el);
+    } else {
+      const val = state.gaming[item.key] !== undefined ? state.gaming[item.key] : 0;
+      const pct = item.max ? Math.min(100, Math.round((val / item.max) * 100)) : null;
+      const el = document.createElement('div');
+      el.className = 'counter-item';
+      el.innerHTML = `
+        <div class="counter-info">
+          <div class="counter-name">${item.name}</div>
+          <div class="counter-sub">${item.sub}${item.weekly ? ' · resets Mon' : ''}${item.max ? ' · ' + val + '/' + item.max : ''}</div>
+          ${pct !== null ? `<div class="progress-bar" style="margin-top:0.3rem"><div class="progress-fill" style="background:var(--gaming);width:${pct}%"></div></div>` : ''}
+        </div>
+        <div class="counter-controls">
+          <button class="cnt-btn" onclick="adjustGaming('${item.key}', -1)">−</button>
+          <div class="counter-val" style="color:var(--gaming)">${val}</div>
+          <button class="cnt-btn" onclick="adjustGaming('${item.key}', 1)">+</button>
+        </div>
+      `;
+      wrap.appendChild(el);
+    }
+  });
+}
+
+function adjustGaming(key, delta) {
+  state.gaming[key] = Math.max(0, (state.gaming[key] || 0) + delta);
+  saveState();
+  renderGamingPanel();
+}
+
+function updateGamingText(key, val) {
+  state.gaming[key] = val;
+  saveState();
+}
+
+function renderWRGames() {
+  const wrap = document.getElementById('wr-games');
+  wrap.innerHTML = '';
+  const games = state.wr || [];
+  for (let i = 0; i < 15; i++) {
+    const slot = document.createElement('div');
+    const result = games[i];
+    slot.className = 'wr-game' + (result ? ' ' + result : '');
+    slot.textContent = result ? (result === 'win' ? 'W' : 'L') : '';
+    slot.title = result || 'empty';
+    wrap.appendChild(slot);
+  }
+  const wins = games.filter(g => g === 'win').length;
+  const losses = games.filter(g => g === 'loss').length;
+  document.getElementById('wr-count').textContent = `${games.length}/15`;
+  document.getElementById('wr-pct').textContent = `${games.length} played · ${wins}W ${losses}L`;
+  document.getElementById('wr-bar').style.width = Math.min(100, (games.length / 15) * 100) + '%';
+}
+
+function addWRGame(result) {
+  if ((state.wr || []).length >= 15) return;
+  if (!state.wr) state.wr = [];
+  state.wr.push(result);
+  saveState();
+  renderWRGames();
+  renderWeeklyStats();
+}
+
+function undoWRGame() {
+  if (!state.wr || state.wr.length === 0) return;
+  state.wr.pop();
+  saveState();
+  renderWRGames();
+  renderWeeklyStats();
+}
+
+// ── START ──
+init();
+</script>
+</body>
+</html>
